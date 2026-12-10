@@ -12,7 +12,7 @@
   <link id="pwaIconLink" rel="icon" type="image/png" href="" />
   <link id="pwaAppleTouchIcon" rel="apple-touch-icon" href="" />
   <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,{}" />
-  <title>مغنم V4.4 | إدارة الحلال والأغنام</title>
+  <title>مغنم V4.5 | إدارة الحلال والأغنام</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -702,10 +702,24 @@
         </div>
       </div>
 
+      <!-- إشعار بداية الشهر الجديد لتحديد المخصص الشهري -->
+      <div id="budgetNewMonthBanner" class="hidden card-soft p-3.5 bg-amber-50 border-amber-300 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-amber-400/30 text-amber-900 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          </span>
+          <div>
+            <p id="budgetNewMonthTitle" class="text-xs sm:text-sm font-extrabold text-amber-950">بداية شهر جديد: لم تحدد المخصص الشهري بعد</p>
+            <p id="budgetNewMonthSub" class="text-[11px] text-amber-800">كل شهر ميلادي مستقل (من يوم 1 إلى آخر الشهر)</p>
+          </div>
+        </div>
+        <button type="button" id="btnBannerSetMonthBudget" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0">تحديد مخصص الشهر</button>
+      </div>
+
       <!-- بطاقة المخصص الشهري والمصروف والمتبقي -->
       <div class="card-soft p-3.5 sm:p-4 bg-gradient-to-l from-emerald-50/70 via-white to-rose-50/60 border-emerald-200 grid grid-cols-2 sm:grid-cols-3 gap-3 items-center">
         <button type="button" id="btnCardMonthlyAlloc" class="text-right hover:opacity-80 transition">
-          <p class="text-[11px] font-bold text-gray-500">المبلغ المخصص للشهر</p>
+          <p id="budgetMonthlyAllocLabel" class="text-[11px] font-bold text-gray-500">المبلغ المخصص للشهر</p>
           <p id="budgetMonthlyAllocDisplay" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-0.5">غير محدد</p>
         </button>
         <div>
@@ -804,7 +818,7 @@
           </button>
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-gray-900">سجل المبالغ المخصصة للشهر</h2>
-            <p class="text-xs text-gray-500">جميع المبالغ المضافة والملاحظات الخاصة بالمخصص الشهري</p>
+            <p id="logsPageMonthRangeSub" class="text-xs text-gray-500">كل شهر ميلادي مستقل من يوم 1 إلى آخر الشهر</p>
           </div>
         </div>
         <button type="button" id="btnLogsPageAddAmount" class="btn-primary px-4 py-2.5 rounded-xl text-sm font-bold">+ إضافة مبلغ</button>
@@ -1798,7 +1812,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h3 class="text-base sm:text-lg font-extrabold text-gray-900">تم تحديث التطبيق</h3>
-              <span id="whatsNewVersionBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-700 text-white">V4.4</span>
+              <span id="whatsNewVersionBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-700 text-white">V4.5</span>
             </div>
             <p class="text-xs text-gray-500">أبرز التحديثات والتحسينات الجديدة</p>
           </div>
@@ -1987,7 +2001,7 @@
       <!-- قسم التحديثات والتحسينات -->
       <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-3">
         <div>
-          <h4 class="text-sm font-extrabold text-amber-950">التحديثات والتحسينات (V4.4)</h4>
+          <h4 class="text-sm font-extrabold text-amber-950">التحديثات والتحسينات (V4.5)</h4>
           <p class="text-xs text-amber-800 mt-0.5">استعرض ما تم تحديثه وإضافته في آخر إصدار</p>
         </div>
         <button type="button" id="btnOpenWhatsNewFromSettings" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold shrink-0 transition">عرض التحديثات</button>
@@ -2271,6 +2285,7 @@
       capitalAmount: 0,
       monthlyBudget: 0,
       monthlyBudgetLogs: [],
+      monthlyBudgets: {},
       customFeeds: [],
       customBreeds: [],
       customMedicines: [],
@@ -2300,6 +2315,7 @@
             capitalAmount: Number(parsed.capitalAmount || 0),
             monthlyBudget: Number(parsed.monthlyBudget || 0),
             monthlyBudgetLogs: Array.isArray(parsed.monthlyBudgetLogs) ? parsed.monthlyBudgetLogs : [],
+            monthlyBudgets: (parsed.monthlyBudgets && typeof parsed.monthlyBudgets === "object" && !Array.isArray(parsed.monthlyBudgets)) ? parsed.monthlyBudgets : {},
             customFeeds: Array.isArray(parsed.customFeeds) ? parsed.customFeeds : [],
             customBreeds: Array.isArray(parsed.customBreeds) ? parsed.customBreeds : [],
             customMedicines: Array.isArray(parsed.customMedicines) ? parsed.customMedicines : [],
@@ -2399,6 +2415,7 @@
         capitalAmount: Number(state.capitalAmount || 0),
         monthlyBudget: Number(state.monthlyBudget || 0),
         monthlyBudgetLogs: state.monthlyBudgetLogs || [],
+        monthlyBudgets: state.monthlyBudgets || {},
         customFeeds: state.customFeeds || [],
         customBreeds: state.customBreeds || [],
         customMedicines: state.customMedicines || [],
@@ -2464,6 +2481,7 @@
         capitalAmount: Number(remote.capitalAmount || 0),
         monthlyBudget: Number(remote.monthlyBudget || 0),
         monthlyBudgetLogs: Array.isArray(remote.monthlyBudgetLogs) ? remote.monthlyBudgetLogs : [],
+        monthlyBudgets: (remote.monthlyBudgets && typeof remote.monthlyBudgets === "object" && !Array.isArray(remote.monthlyBudgets)) ? remote.monthlyBudgets : {},
         customFeeds: Array.isArray(remote.customFeeds) ? remote.customFeeds : [],
         customBreeds: Array.isArray(remote.customBreeds) ? remote.customBreeds : [],
         customMedicines: Array.isArray(remote.customMedicines) ? remote.customMedicines : [],
@@ -2619,7 +2637,21 @@
       }
       if (tabName === 'budget') {
         renderBudget();
-      renderBudgetLogsPage();
+        renderBudgetLogsPage();
+        const curYM = getCurrentMonthYM();
+        if (getMonthlyBudgetForYM(curYM) <= 0) {
+          const notifKey = 'maghnam_month_budget_notified_' + curYM;
+          let alreadyNotified = false;
+          try { alreadyNotified = localStorage.getItem(notifKey) === '1'; } catch (e) {}
+          if (!alreadyNotified) {
+            try { localStorage.setItem(notifKey, '1'); } catch (e) {}
+            const msg = `بداية شهر جديد (${getMonthRangeLabel(curYM)}): يرجى تحديد المصروف المخصص لهذا الشهر.`;
+            showToast(msg);
+            if ('Notification' in window && Notification.permission === 'granted') {
+              try { new Notification('مغنم - المخصص الشهري', { body: msg }); } catch (e) {}
+            }
+          }
+        }
       }
       if (tabName === 'budget-logs') {
         renderBudgetLogsPage();
@@ -3159,6 +3191,13 @@
       (state.expenses || []).forEach(ex => {
         if (ex.date === iso) items.push({ kind: 'expense', label: 'مصروف: ' + ex.title, sub: ex.notes || '', cost: Number(ex.cost) || 0 });
       });
+      if (typeof getEffectiveMonthlyBudget === 'function' && getEffectiveMonthlyBudget() <= 0) {
+        items.unshift({
+          type: 'birth',
+          title: `تحديد المصروف المخصص لشهر ${getMonthRangeLabel(getCurrentMonthYM())}`,
+          sub: 'بداية شهر ميلادي جديد — افتح الميزانية لتحديد المبلغ المخصص لهذا الشهر.'
+        });
+      }
       return items;
     }
 
@@ -3240,11 +3279,12 @@
         grid.appendChild(cell);
       }
       const fmtCal = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      const viewedYM = `${mainCalYear}-${String(mainCalMonth + 1).padStart(2, '0')}`;
       const mSpendEl = document.getElementById('mainCalMonthTotalSpend');
       if (mSpendEl) mSpendEl.textContent = `${fmtCal(monthTotalSpend)} ريال`;
       const mBudgetEl = document.getElementById('mainCalMonthBudgetAlloc');
       const mRemEl = document.getElementById('mainCalMonthBudgetRem');
-      const mAlloc = getEffectiveMonthlyBudget();
+      const mAlloc = getMonthlyBudgetForYM(viewedYM);
       if (mBudgetEl && mRemEl) {
         if (mAlloc > 0) {
           mBudgetEl.textContent = `${fmtCal(mAlloc)} ريال`;
@@ -3350,10 +3390,24 @@
       const ymB = `${nowB.getFullYear()}-${String(nowB.getMonth() + 1).padStart(2, '0')}`;
       const sumMonthBy = (arr, dateField) => (arr || []).filter(x => String(x[dateField] || '').startsWith(ymB)).reduce((a, x) => a + (parseFloat(x.cost) || 0), 0);
       const thisMonthSpend = sumMonthBy(state.feed, 'date') + sumMonthBy(state.water, 'date') + sumMonthBy(state.health, 'date') + sumMonthBy(state.salaries || [], 'date') + sumMonthBy(state.expenses || [], 'date') + sumMonthBy(state.breeding, 'dueDate') + sumMonthBy(state.weights, 'date');
+      const curYM = getCurrentMonthYM();
+      const elMonthAllocLbl = document.getElementById('budgetMonthlyAllocLabel');
       const elMonthAllocDisp = document.getElementById('budgetMonthlyAllocDisplay');
       const elThisMonthDisp = document.getElementById('budgetThisMonthSpendDisplay');
       const elThisMonthRemDisp = document.getElementById('budgetThisMonthRemainingDisplay');
+      const newMonthBanner = document.getElementById('budgetNewMonthBanner');
+      const newMonthTitle = document.getElementById('budgetNewMonthTitle');
+      const newMonthSub = document.getElementById('budgetNewMonthSub');
+      if (elMonthAllocLbl) elMonthAllocLbl.textContent = `المخصص لشهر ${getMonthRangeLabel(curYM)}`;
       if (elMonthAllocDisp) elMonthAllocDisp.textContent = mBud > 0 ? `${fmt(mBud)} ريال` : 'غير محدد';
+      if (newMonthBanner) {
+        const needsBudget = mBud <= 0;
+        newMonthBanner.classList.toggle('hidden', !needsBudget);
+        if (needsBudget && newMonthTitle && newMonthSub) {
+          newMonthTitle.textContent = `بداية شهر جديد (${getMonthRangeLabel(curYM)}) — حدد المصروف المخصص لهذا الشهر`;
+          newMonthSub.textContent = 'كل شهر ميلادي مستقل (من يوم 1 إلى آخر الشهر) ولا ينتقل مخصص الشهر السابق.';
+        }
+      }
       if (elThisMonthDisp) elThisMonthDisp.textContent = `${fmt(thisMonthSpend)} ريال`;
       if (elThisMonthRemDisp) {
         if (mBud > 0) {
@@ -3530,20 +3584,33 @@
       return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`;
     }
 
-    function getThisMonthSpendTotal() {
-      const ym = getCurrentMonthYM();
+    function getMonthRangeLabel(ym) {
+      const [y, m] = String(ym || getCurrentMonthYM()).split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      return `${AR_MONTHS[m - 1]} ${y} (1 - ${lastDay})`;
+    }
+
+    function getSpendForYM(ym) {
       const sumM = (arr, f) => (arr || []).filter(x => String(x[f] || '').startsWith(ym)).reduce((a, x) => a + (parseFloat(x.cost) || 0), 0);
       return sumM(state.feed, 'date') + sumM(state.water, 'date') + sumM(state.health, 'date') + sumM(state.salaries || [], 'date') + sumM(state.expenses || [], 'date') + sumM(state.breeding, 'dueDate') + sumM(state.weights, 'date');
     }
 
-    function getEffectiveMonthlyBudget() {
-      const logs = state.monthlyBudgetLogs || [];
+    function getThisMonthSpendTotal() {
+      return getSpendForYM(getCurrentMonthYM());
+    }
+
+    function getMonthlyBudgetForYM(ym) {
+      const targetYM = ym || getCurrentMonthYM();
+      const logs = (state.monthlyBudgetLogs || []).filter(l => String(l.date || '').startsWith(targetYM));
       if (logs.length > 0) {
-        const ym = getCurrentMonthYM();
-        const curLogs = logs.filter(l => String(l.date || '').startsWith(ym));
-        return curLogs.reduce((sum, l) => sum + (parseFloat(l.amount) || 0), 0);
+        return logs.reduce((sum, l) => sum + (parseFloat(l.amount) || 0), 0);
       }
-      return parseFloat(state.monthlyBudget) || 0;
+      const mapVal = (state.monthlyBudgets && state.monthlyBudgets[targetYM]) ? parseFloat(state.monthlyBudgets[targetYM]) : 0;
+      return mapVal || 0;
+    }
+
+    function getEffectiveMonthlyBudget() {
+      return getMonthlyBudgetForYM(getCurrentMonthYM());
     }
 
     function renderBudgetModalMiniLog() {
@@ -3589,6 +3656,8 @@
       if (elR) {
         elR.textContent = alloc > 0 ? (rem >= 0 ? `${fmtL(rem)} ريال` : `-${fmtL(Math.abs(rem))} ريال`) : '0 ريال';
       }
+      const logsSubEl = document.getElementById('logsPageMonthRangeSub');
+      if (logsSubEl) logsSubEl.textContent = `الشهر الحالي: ${getMonthRangeLabel(getCurrentMonthYM())} — كل شهر ميلادي مستقل عن السابق`;
 
       const tbody = document.getElementById('budgetLogsFullTableBody');
       if (!tbody) return;
@@ -3621,6 +3690,7 @@
     document.getElementById('btnQuickEditCapital').addEventListener('click', openCapitalBudgetModal);
     document.getElementById('btnCardMonthlyAlloc').addEventListener('click', openCapitalBudgetModal);
     document.getElementById('btnCalOpenBudgetSetup').addEventListener('click', openCapitalBudgetModal);
+    document.getElementById('btnBannerSetMonthBudget').addEventListener('click', openCapitalBudgetModal);
     document.getElementById('btnLogsPageAddAmount').addEventListener('click', openCapitalBudgetModal);
     document.getElementById('btnOpenBudgetLogsPage').addEventListener('click', () => {
       renderBudgetLogsPage();
@@ -3838,6 +3908,9 @@
         date,
         note
       });
+      const logYM = String(date || todayISO()).slice(0, 7);
+      if (!state.monthlyBudgets || typeof state.monthlyBudgets !== 'object') state.monthlyBudgets = {};
+      state.monthlyBudgets[logYM] = getMonthlyBudgetForYM(logYM);
       state.monthlyBudget = getEffectiveMonthlyBudget();
       saveState();
       renderAll();
@@ -5548,7 +5621,13 @@
 
       const delBudgetLog = e.target.getAttribute('data-delete-budget-log');
       if (delBudgetLog) {
+        const removed = (state.monthlyBudgetLogs || []).find(x => x.id === delBudgetLog);
         state.monthlyBudgetLogs = (state.monthlyBudgetLogs || []).filter(x => x.id !== delBudgetLog);
+        if (removed && removed.date) {
+          const rYM = String(removed.date).slice(0, 7);
+          if (!state.monthlyBudgets) state.monthlyBudgets = {};
+          state.monthlyBudgets[rYM] = getMonthlyBudgetForYM(rYM);
+        }
         state.monthlyBudget = getEffectiveMonthlyBudget();
         saveState();
         renderAll();
@@ -5961,6 +6040,7 @@
             capitalAmount: Number(parsed.capitalAmount || 0),
             monthlyBudget: Number(parsed.monthlyBudget || 0),
             monthlyBudgetLogs: Array.isArray(parsed.monthlyBudgetLogs) ? parsed.monthlyBudgetLogs : [],
+            monthlyBudgets: (parsed.monthlyBudgets && typeof parsed.monthlyBudgets === "object" && !Array.isArray(parsed.monthlyBudgets)) ? parsed.monthlyBudgets : {},
               customFeeds: Array.isArray(parsed.customFeeds) ? parsed.customFeeds : [],
               customBreeds: Array.isArray(parsed.customBreeds) ? parsed.customBreeds : [],
               customMedicines: Array.isArray(parsed.customMedicines) ? parsed.customMedicines : [],
@@ -6712,12 +6792,12 @@ ${buildMaghnamAiContext()}`;
       }
     });
 
-    const APP_VERSION = 'V4.4';
+    const APP_VERSION = 'V4.5';
     const SEEN_VERSION_KEY = 'maghnam_seen_version_v1';
     const WHATS_NEW_ITEMS = [
-      'إضافة صفحة «الملخص والتقارير» بجانب إضافة راتب العامل في الميزانية لعرض الوضع المالي وتفصيل البنود.',
-      'دعم معاينة التقرير المالي، وحفظه كملف على الجهاز، وطباعته مباشرة بتنسيق نظيف.',
-      'تطوير خانة المخصص للمصروف الشهري مع إضافة الملاحظات وسجل المبالغ الكامل.'
+      'فصل المبلغ المخصص للشهر ليصبح كل شهر ميلادي مستقلاً عن السابق (من يوم 1 إلى يوم 30 أو 31).',
+      'إضافة تنبيه وإشعار تلقائي عند دخول صفحة الميزانية في بداية كل شهر جديد لتحديد المخصص الشهري.',
+      'ربط التقويم الشهري بمخصص كل شهر ومصروفاته الفعلية عند التنقل بين الأشهر.'
     ];
 
     function renderWhatsNewModal() {
